@@ -1,0 +1,72 @@
+<svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- 渐变定义 -->
+    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="emailGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0d6efd;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#667eea;stop-opacity:1" />
+    </linearGradient>
+    <!-- 阴影滤镜 -->
+    <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3"/>
+      <feOffset dx="2" dy="2" result="offsetblur"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.3"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- 背景圆形 -->
+  <circle cx="100" cy="100" r="90" fill="url(#logoGradient)" opacity="0.1"/>
+  
+  <!-- 主图标：信封 + 网络爬虫 -->
+  <!-- 信封主体 -->
+  <g transform="translate(100, 100)">
+    <!-- 信封 -->
+    <path d="M -50 -30 L 50 -30 L 50 30 L -50 30 Z" 
+          fill="url(#emailGradient)" 
+          stroke="url(#logoGradient)" 
+          stroke-width="2"
+          filter="url(#shadow)"/>
+    <path d="M -50 -30 L 0 0 L 50 -30" 
+          fill="none" 
+          stroke="url(#logoGradient)" 
+          stroke-width="2.5"
+          stroke-linecap="round"/>
+    
+    <!-- @符号在信封上 -->
+    <circle cx="0" cy="0" r="18" fill="white" opacity="0.95"/>
+    <text x="0" y="6" font-family="Arial, sans-serif" font-size="24" font-weight="bold" 
+          fill="url(#emailGradient)" text-anchor="middle">@</text>
+    
+    <!-- 网络连接线（表示爬虫） -->
+    <g opacity="0.7">
+      <line x1="-60" y1="-40" x2="-75" y2="-55" stroke="url(#logoGradient)" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="-75" cy="-55" r="4" fill="url(#logoGradient)"/>
+      <line x1="60" y1="-40" x2="75" y2="-55" stroke="url(#logoGradient)" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="75" cy="-55" r="4" fill="url(#logoGradient)"/>
+      <line x1="0" y1="40" x2="0" y2="60" stroke="url(#logoGradient)" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="0" cy="60" r="4" fill="url(#logoGradient)"/>
+    </g>
+    
+    <!-- 数据流动效果 -->
+    <g opacity="0.5">
+      <circle cx="-30" cy="-20" r="3" fill="url(#logoGradient)">
+        <animate attributeName="opacity" values="0.5;1;0.5" dur="2s" repeatCount="indefinite"/>
+        <animate attributeName="cy" values="-20;-25;-20" dur="2s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="30" cy="-20" r="3" fill="url(#logoGradient)">
+        <animate attributeName="opacity" values="0.5;1;0.5" dur="2s" begin="0.5s" repeatCount="indefinite"/>
+        <animate attributeName="cy" values="-20;-25;-20" dur="2s" begin="0.5s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+  </g>
+</svg>
+

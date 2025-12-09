@@ -1,0 +1,24 @@
+{
+    "domain": "vertu.com",
+    "timestamp": "20251209_160744",
+    "total_emails": 15,
+    "emails": [
+        "info@vertu.com",
+        "admin@vertu.com",
+        "contact@vertu.com",
+        "media@vertu.com",
+        "inquiries@vertu.com",
+        "office@vertu.com",
+        "sales@vertu.com",
+        "feedback@vertu.com",
+        "hello@vertu.com",
+        "help@vertu.com",
+        "support@vertu.com",
+        "pr@vertu.com",
+        "webmaster@vertu.com",
+        "marketing@vertu.com",
+        "press@vertu.com"
+    ],
+    "success": false,
+    "error_message": "'potential_pages'"
+}

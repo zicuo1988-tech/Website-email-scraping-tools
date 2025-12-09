@@ -1,0 +1,37 @@
+{
+    "metadata": {
+        "domain": "vertu.com",
+        "timestamp": "20251209_160744",
+        "scraping_date": "2025-12-09",
+        "scraping_time": "16:07:44",
+        "total_emails_found": 15,
+        "pages_scanned": 0,
+        "success": false,
+        "error_message": "'potential_pages'"
+    },
+    "scraping_results": {
+        "emails": [
+            "info@vertu.com",
+            "admin@vertu.com",
+            "contact@vertu.com",
+            "media@vertu.com",
+            "inquiries@vertu.com",
+            "office@vertu.com",
+            "sales@vertu.com",
+            "feedback@vertu.com",
+            "hello@vertu.com",
+            "help@vertu.com",
+            "support@vertu.com",
+            "pr@vertu.com",
+            "webmaster@vertu.com",
+            "marketing@vertu.com",
+            "press@vertu.com"
+        ],
+        "pages_scanned": 0,
+        "total_progress": 55
+    },
+    "analysis": {
+        "manual_guide": {},
+        "analysis_report": {}
+    }
+}

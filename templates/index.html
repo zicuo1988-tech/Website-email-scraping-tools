@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>邮箱抓取工具 | Email Extractor</title>
+    <link rel="icon" type="image/svg+xml" href="/static/logo-icon.svg">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+        .main-container {
+            background-color: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            padding: 35px;
+            margin: 20px auto;
+            max-width: 1400px;
+        }
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 20px;
+                margin: 10px;
+            }
+        }
+        h1 {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .main-logo {
+            filter: drop-shadow(0 4px 8px rgba(102, 126, 234, 0.2));
+            transition: transform 0.3s ease;
+        }
+        .main-logo:hover {
+            transform: scale(1.05);
+        }
+        .loading {
+            display: none;
+            margin: 20px 0;
+        }
+        .result-item {
+            margin: 8px 0;
+            padding: 16px 20px;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            background-color: #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: all 0.2s ease;
+        }
+        .result-item:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-color: #dee2e6;
+        }
+        .result-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .result-item-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .result-item-actions {
+            display: flex;
+            gap: 6px;
+        }
+        .result-item-actions .btn {
+            padding: 4px 8px;
+            font-size: 0.85em;
+        }
+        .manual-guide {
+            background-color: #f8f9fa;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+            display: none; /* 默认隐藏，减少视觉噪音 */
+        }
+        .manual-guide.show {
+            display: block;
+        }
+        .guide-section {
+            margin: 10px 0;
+        }
+        .guide-section h6 {
+            color: #0d6efd;
+            margin-bottom: 10px;
+        }
+        .important-page {
+            padding: 8px;
+            margin: 5px 0;
+            background-color: #fff;
+            border-radius: 4px;
+            border-left: 3px solid #0d6efd;
+        }
+        .google-query {
+            font-family: monospace;
+            background-color: #f1f3f5;
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 4px;
+            word-break: break-all;
+        }
+        .suggestion-item {
+            padding: 5px 0;
+            color: #495057;
+        }
+        .page-type-badge {
+            font-size: 0.8em;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 8px;
+        }
+        .page-type-high {
+            background-color: #dc3545;
+            color: white;
+        }
+        .page-type-medium {
+            background-color: #ffc107;
+            color: black;
+        }
+        .page-type-low {
+            background-color: #6c757d;
+            color: white;
+        }
+        .copy-query-btn {
+            padding: 2px 8px;
+            font-size: 0.8em;
+            margin-left: 8px;
+        }
+        .progress {
+            height: 25px;
+        }
+        .progress-bar {
+            transition: width 0.3s ease-in-out;
+        }
+        .domain-status {
+            font-size: 0.9em;
+            color: #6c757d;
+        }
+        .email-list {
+            margin-top: 12px;
+            max-height: 250px;
+            overflow-y: auto;
+            padding: 8px;
+            background-color: #fafbfc;
+            border-radius: 8px;
+        }
+        .email-item {
+            padding: 8px 12px;
+            margin: 4px 0;
+            background-color: #fff;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s ease;
+        }
+        .email-item:hover {
+            background-color: #f0f7ff;
+            border-color: #0d6efd;
+        }
+        .email-item i {
+            margin-right: 8px;
+            color: #0d6efd;
+            font-size: 0.85em;
+            width: 16px;
+        }
+        .email-text {
+            flex: 1;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #2c3e50;
+        }
+        .copy-btn {
+            padding: 4px 8px;
+            font-size: 0.8em;
+            opacity: 0.7;
+        }
+        .copy-btn:hover {
+            opacity: 1;
+        }
+        .stats-container {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+        }
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            font-size: 13px;
+            color: rgba(255,255,255,0.9);
+            font-weight: 500;
+        }
+        .domain-progress {
+            margin-bottom: 5px;
+        }
+        .copy-btn {
+            padding: 2px 8px;
+            font-size: 0.8em;
+            margin-left: auto;
+        }
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+        }
+        .log-container {
+            background-color: #1e1e1e;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            padding: 15px;
+            border-radius: 12px;
+            height: 450px;
+            overflow-y: auto;
+            margin-top: 20px;
+            border: 1px solid #2d2d2d;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .log-entry {
+            margin: 2px 0;
+            font-size: 0.9em;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .log-info {
+            color: #00ff00;
+        }
+        .log-warning {
+            color: #ffff00;
+        }
+        .log-error {
+            color: #ff0000;
+        }
+        .main-content {
+            display: flex;
+            gap: 24px;
+        }
+        .left-panel {
+            flex: 1.2;
+            min-width: 0;
+        }
+        .right-panel {
+            flex: 0.8;
+            min-width: 400px;
+        }
+        @media (max-width: 1200px) {
+            .main-content {
+                flex-direction: column;
+            }
+            .right-panel {
+                min-width: 100%;
+            }
+        }
+        .stage-progress {
+            margin-top: 6px;
+            padding: 8px 12px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            border-left: 3px solid #dee2e6;
+            font-size: 0.9em;
+        }
+        .stages-container {
+            margin-top: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        .helper-text {
+            color: #6c757d;
+            font-size: 0.85em;
+            line-height: 1.5;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        .toolbar-btn {
+            font-size: 0.9em;
+        }
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .history-container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            padding: 20px;
+            margin-top: 25px;
+            border: 1px solid #e9ecef;
+        }
+        .history-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+        .history-item {
+            padding: 12px;
+            border-bottom: 1px solid #f1f3f5;
+            cursor: pointer;
+            border-radius: 6px;
+            margin-bottom: 4px;
+            transition: all 0.2s ease;
+        }
+        .history-item:hover {
+            background-color: #f8f9fa;
+            transform: translateX(4px);
+        }
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        .history-meta {
+            font-size: 0.9em;
+            color: #6c757d;
+        }
+        .history-details {
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            padding: 10px;
+            margin-top: 10px;
+            display: none;
+        }
+        .stage-name {
+            font-weight: bold;
+            color: #0d6efd;
+        }
+        .stage-details {
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        .progress-small {
+            height: 5px;
+            margin-top: 5px;
+        }
+        .stage-time {
+            float: right;
+            font-size: 0.8em;
+            color: #6c757d;
+        }
+        .current-stage {
+            background-color: #e7f5ff;
+            border-left: 3px solid #0d6efd;
+        }
+        .completed-stage {
+            background-color: #f8f9fa;
+            border-left: 3px solid #28a745;
+        }
+        .error-stage {
+            background-color: #fff5f5;
+            border-left: 3px solid #dc3545;
+        }
+        /* 用户体验优化样式 */
+        .domain-counter {
+            font-size: 0.85em;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        .domain-counter.valid {
+            color: #28a745;
+        }
+        .domain-counter.invalid {
+            color: #dc3545;
+        }
+        .input-feedback {
+            font-size: 0.8em;
+            margin-top: 6px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            display: none;
+            font-weight: 500;
+        }
+        .input-feedback.success {
+            background-color: #d1e7dd;
+            color: #0f5132;
+            border: 1px solid #badbcc;
+        }
+        .input-feedback.error {
+            background-color: #f8d7da;
+            color: #842029;
+            border: 1px solid #f5c2c7;
+        }
+        .domain-counter {
+            font-size: 0.85em;
+            color: #6c757d;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+        .email-item.new-email {
+            animation: highlightEmail 1.5s ease-in-out;
+            background-color: #e7f5ff;
+            border-color: #0d6efd;
+        }
+        @keyframes highlightEmail {
+            0% { background-color: #e7f5ff; border-color: #0d6efd; }
+            100% { background-color: #fff; border-color: #e9ecef; }
+        }
+        .search-box {
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            padding: 8px 12px;
+            transition: all 0.2s ease;
+        }
+        .search-box:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+            outline: none;
+        }
+        .filter-buttons {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .filter-btn {
+            font-size: 0.85em;
+            padding: 6px 14px;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+            transition: all 0.2s ease;
+        }
+        .filter-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .filter-btn.active {
+            background-color: #0d6efd;
+            color: white;
+            border-color: #0d6efd;
+        }
+        .time-estimate {
+            font-size: 0.85em;
+            color: #6c757d;
+            margin-top: 5px;
+            font-style: italic;
+        }
+        .quick-actions {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .quick-action-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        .quick-action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+        }
+        .quick-action-btn.scroll-top {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .quick-action-btn.scroll-bottom {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        .result-item.collapsed .email-list,
+        .result-item.collapsed .manual-guide,
+        .result-item.collapsed .stages-container,
+        .result-item.collapsed .progress {
+            display: none;
+        }
+        .collapse-btn {
+            cursor: pointer;
+            user-select: none;
+            color: #6c757d;
+            width: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .collapse-btn:hover {
+            color: #0d6efd;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        .loading-skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s ease-in-out infinite;
+        }
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        .tooltip-custom {
+            position: relative;
+        }
+        .tooltip-custom:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 5px 10px;
+            background-color: #333;
+            color: white;
+            border-radius: 4px;
+            font-size: 0.8em;
+            white-space: nowrap;
+            z-index: 1000;
+            margin-bottom: 5px;
+        }
+        .result-item.highlight {
+            border: 2px solid #0d6efd;
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+        }
+        .email-badge {
+            font-size: 0.75em;
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin-left: 5px;
+        }
+        .email-badge.new {
+            background-color: #28a745;
+            color: white;
+        }
+        .email-badge.verified {
+            background-color: #0d6efd;
+            color: white;
+        }
+        .shortcut-hint {
+            font-size: 0.75em;
+            color: #6c757d;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <div class="main-container">
+            <div class="text-center mb-4">
+                <div class="logo-container mb-3">
+                    <img src="/static/logo.svg" alt="邮箱抓取工具 Logo" class="main-logo" style="height: 120px; width: auto;">
+                </div>
+                <h1 class="mb-2" style="font-size: 2rem; font-weight: 700; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+                    网站邮箱抓取工具
+                </h1>
+                <p class="text-muted mb-0" style="font-size: 0.9rem; letter-spacing: 1px;">Email Extractor</p>
+            </div>
+            
+            <div class="main-content">
+                <div class="left-panel">
+                    <div class="mb-4">
+                        <label for="domainList" class="form-label">
+                            <i class="fas fa-globe me-2"></i>
+                            请输入域名列表（每行一个域名）:
+                        </label>
+                        <textarea class="form-control" id="domainList" rows="5" 
+                            placeholder="例如:&#10;example.com&#10;example.org&#10;&#10;提示：支持裸域名或包含 https:// 的完整网址，每行一个，自动去重"></textarea>
+                        <div id="domainCounter" class="domain-counter mt-2"></div>
+                        <div id="inputFeedback" class="input-feedback mt-2"></div>
+                        <div class="helper-text mt-2 text-muted">
+                            <i class="fas fa-info-circle me-1"></i>
+                            支持裸域名或包含 https:// 的完整网址，自动去重
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mt-2">
+                            <button id="pasteDomains" class="btn btn-outline-secondary btn-sm" type="button">
+                                <i class="fas fa-paste me-1"></i>粘贴
+                            </button>
+                            <button id="sampleDomains" class="btn btn-outline-secondary btn-sm" type="button">
+                                <i class="fas fa-magic me-1"></i>示例
+                            </button>
+                            <button id="clearDomains" class="btn btn-outline-secondary btn-sm" type="button">
+                                <i class="fas fa-eraser me-1"></i>清空
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button id="scrapeButton" type="button" class="btn btn-primary btn-lg" 
+                            style="padding: 12px; font-weight: 600; border-radius: 8px; cursor: pointer;">
+                            <i class="fas fa-search me-2"></i>开始抓取
+                        </button>
+                        <button id="cancelButton" class="btn btn-danger" style="display: none; border-radius: 8px;">
+                            <i class="fas fa-stop me-2"></i>取消抓取
+                        </button>
+                        <div class="btn-group" role="group" style="box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                            <button id="downloadButton" class="btn btn-success" disabled style="border-radius: 8px 0 0 8px;">
+                                <i class="fas fa-download me-2"></i>下载CSV
+                            </button>
+                            <button type="button" class="btn btn-success dropdown-toggle dropdown-toggle-split" 
+                                data-bs-toggle="dropdown" aria-expanded="false" disabled id="downloadDropdown"
+                                style="border-radius: 0 8px 8px 0;">
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                                <li><a class="dropdown-item" href="#" id="downloadCsvAll">
+                                    <i class="fas fa-file-csv me-2"></i>下载所有CSV
+                                </a></li>
+                                <li><a class="dropdown-item" href="#" id="downloadJsonDetailed">
+                                    <i class="fas fa-file-code me-2"></i>下载详细JSON
+                                </a></li>
+                                <li><a class="dropdown-item" href="#" id="downloadJsonSummary">
+                                    <i class="fas fa-file-alt me-2"></i>下载简化JSON
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" id="downloadAllFormats">
+                                    <i class="fas fa-download me-2"></i>下载所有格式
+                                </a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div id="runStatus" class="d-flex align-items-center gap-2 mt-3" style="display: none;">
+                        <span id="runStatusDot" class="status-dot bg-success"></span>
+                        <span id="runStatusText" class="fw-semibold text-secondary">准备中</span>
+                    </div>
+
+                    <!-- 统计信息区域 -->
+                    <div id="statsContainer" class="stats-container mt-4" style="display: none;">
+                        <div class="row">
+                            <div class="col-md-3 stat-item">
+                                <div class="stat-value" id="totalDomains">0</div>
+                                <div class="stat-label">总域名数</div>
+                            </div>
+                            <div class="col-md-3 stat-item">
+                                <div class="stat-value" id="processedDomains">0</div>
+                                <div class="stat-label">已处理域名</div>
+                            </div>
+                            <div class="col-md-3 stat-item">
+                                <div class="stat-value" id="totalEmails">0</div>
+                                <div class="stat-label">发现邮箱数</div>
+                            </div>
+                            <div class="col-md-3 stat-item">
+                                <div class="stat-value" id="averageEmailsPerDomain">0</div>
+                                <div class="stat-label">平均邮箱数/域名</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 总进度条 -->
+                    <div id="totalProgress" class="card mt-4" style="display: none; border: none; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                        <div class="card-body p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="mb-0 fw-semibold">总体进度</h6>
+                                <span id="timeEstimate" class="time-estimate"></span>
+                            </div>
+                            <div class="progress" style="height: 32px; border-radius: 8px; overflow: hidden;">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                    role="progressbar" style="width: 0%; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);">
+                                    <span class="ms-3 fw-bold text-white">0%</span>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between mt-2">
+                                <small class="text-muted" id="progressDetails">准备中...</small>
+                                <small class="text-muted fw-semibold" id="speedInfo"></small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 结果区域 -->
+                    <div id="resultsContainer" class="mt-4">
+                        <div id="resultsHeader" class="card mb-3" style="display: none; border: 1px solid #e9ecef; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                            <div class="card-body p-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h6 class="mb-0 fw-semibold">
+                                        <i class="fas fa-list me-2 text-primary"></i>抓取结果
+                                        <span id="resultsCount" class="badge bg-primary ms-2">0</span>
+                                    </h6>
+                                    <div class="d-flex gap-2">
+                                        <button id="expandAll" class="btn btn-sm btn-outline-secondary" 
+                                            style="display: none; padding: 4px 10px;">
+                                            <i class="fas fa-expand"></i>
+                                        </button>
+                                        <button id="collapseAll" class="btn btn-sm btn-outline-secondary" 
+                                            style="display: none; padding: 4px 10px;">
+                                            <i class="fas fa-compress"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-md-5">
+                                        <input type="text" id="searchEmails" class="form-control form-control-sm search-box" 
+                                            placeholder="🔍 搜索..." style="display: none;">
+                                    </div>
+                                    <div class="col-md-7">
+                                        <div class="btn-group filter-buttons w-100" id="filterButtons" style="display: none;">
+                                            <button class="btn btn-sm btn-outline-secondary filter-btn active" data-filter="all">
+                                                全部
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-success filter-btn" data-filter="has-email">
+                                                有邮箱
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-warning filter-btn" data-filter="no-email">
+                                                无邮箱
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger filter-btn" data-filter="error">
+                                                错误
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="results"></div>
+                        <div id="emptyState" class="empty-state" style="display: none;">
+                            <i class="fas fa-inbox"></i>
+                            <p class="mt-3 mb-1">暂无抓取结果</p>
+                            <p class="small text-muted">输入域名并点击"开始抓取"按钮开始</p>
+                        </div>
+                    </div>
+
+                    <!-- 历史记录 -->
+                    <div class="history-container">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0 fw-semibold">
+                                <i class="fas fa-clock-rotate-left me-2 text-primary"></i>历史记录
+                            </h6>
+                            <button id="clearHistory" class="btn btn-outline-danger btn-sm">
+                                <i class="fas fa-trash me-1"></i>清空
+                            </button>
+                        </div>
+                        <div id="historyList" class="history-list"></div>
+                        <div id="historyDetails" class="history-details"></div>
+                    </div>
+                </div>
+                
+                <div class="right-panel">
+                    <div class="card" style="border: none; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                        <div class="card-body p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="mb-0 fw-semibold">
+                                    <i class="fas fa-terminal me-2 text-primary"></i>处理日志
+                                </h6>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="autoScroll" checked>
+                                    <label class="form-check-label small" for="autoScroll">自动滚动</label>
+                                </div>
+                            </div>
+                            <div id="logContainer" class="log-container"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 通知容器 -->
+    <div class="toast-container"></div>
+
+    <!-- 快速操作按钮 -->
+    <div class="quick-actions">
+        <button class="quick-action-btn scroll-top tooltip-custom" 
+            data-tooltip="返回顶部" id="scrollToTop" style="display: none;">
+            <i class="fas fa-arrow-up"></i>
+        </button>
+        <button class="quick-action-btn scroll-bottom tooltip-custom" 
+            data-tooltip="滚动到底部" id="scrollToBottom" style="display: none;">
+            <i class="fas fa-arrow-down"></i>
+        </button>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 检查关键元素是否存在
+            const scrapeButton = document.getElementById('scrapeButton');
+            if (!scrapeButton) {
+                console.error('找不到开始抓取按钮！');
+                return;
+            }
+            
+            const downloadButton = document.getElementById('downloadButton');
+            const clearLogButton = document.getElementById('clearLogButton');
+            const domainList = document.getElementById('domainList');
+            const results = document.getElementById('results');
+            const statsContainer = document.getElementById('statsContainer');
+            const totalProgress = document.getElementById('totalProgress');
+            const totalProgressBar = document.querySelector('#totalProgress .progress-bar');
+            const logContainer = document.getElementById('logContainer');
+            const autoScroll = document.getElementById('autoScroll');
+            const pasteDomains = document.getElementById('pasteDomains');
+            const sampleDomains = document.getElementById('sampleDomains');
+            const clearDomains = document.getElementById('clearDomains');
+            const runStatus = document.getElementById('runStatus');
+            const runStatusDot = document.getElementById('runStatusDot');
+            const runStatusText = document.getElementById('runStatusText');
+            const historyList = document.getElementById('historyList');
+            const historyDetails = document.getElementById('historyDetails');
+            const clearHistory = document.getElementById('clearHistory');
+            const HISTORY_KEY = 'emailExtractorHistory';
+
+            const finishedDomains = new Set();
+            let currentDomains = [];
+            let startTime = null;
+            let abortController = null;
+            let emailSearchCache = new Map();
+            
+            // DOM元素引用
+            const domainCounter = document.getElementById('domainCounter');
+            const inputFeedback = document.getElementById('inputFeedback');
+            const cancelButton = document.getElementById('cancelButton');
+            const searchEmails = document.getElementById('searchEmails');
+            const filterButtons = document.getElementById('filterButtons');
+            const resultsHeader = document.getElementById('resultsHeader');
+            const resultsCount = document.getElementById('resultsCount');
+            const emptyState = document.getElementById('emptyState');
+            const expandAll = document.getElementById('expandAll');
+            const collapseAll = document.getElementById('collapseAll');
+            const scrollToTop = document.getElementById('scrollToTop');
+            const scrollToBottom = document.getElementById('scrollToBottom');
+            const timeEstimate = document.getElementById('timeEstimate');
+            const progressDetails = document.getElementById('progressDetails');
+            const speedInfo = document.getElementById('speedInfo');
+            const validateDomains = document.getElementById('validateDomains'); // 可选元素
+            
+            // 实时域名验证和计数
+            function updateDomainCounter() {
+                const text = domainList.value;
+                if (!text.trim()) {
+                    domainCounter.textContent = '';
+                    inputFeedback.style.display = 'none';
+                    return;
+                }
+                
+                const { valid, invalid } = parseDomains(text);
+                const total = valid.length + invalid.length;
+                
+                if (total === 0) {
+                    domainCounter.textContent = '';
+                    inputFeedback.style.display = 'none';
+                } else {
+                    domainCounter.textContent = `有效: ${valid.length} | 无效: ${invalid.length} | 总计: ${total}`;
+                    domainCounter.className = 'domain-counter mt-2 ' + (invalid.length > 0 ? 'invalid' : 'valid');
+                    
+                    if (invalid.length > 0) {
+                        inputFeedback.textContent = `发现 ${invalid.length} 个无效域名，将被自动忽略`;
+                        inputFeedback.className = 'input-feedback mt-2 error';
+                        inputFeedback.style.display = 'block';
+                    } else {
+                        inputFeedback.textContent = `✓ 所有域名格式正确`;
+                        inputFeedback.className = 'input-feedback mt-2 success';
+                        inputFeedback.style.display = 'block';
+                    }
+                }
+            }
+            
+            // 域名输入事件
+            domainList.addEventListener('input', updateDomainCounter);
+            domainList.addEventListener('paste', () => setTimeout(updateDomainCounter, 10));
+            
+            // 验证按钮（如果存在）
+            if (validateDomains) {
+                validateDomains.addEventListener('click', function() {
+                    updateDomainCounter();
+                    const { valid, invalid } = parseDomains(domainList.value);
+                    if (invalid.length > 0) {
+                        showToast(`发现 ${invalid.length} 个无效域名，请检查格式`, 'warning');
+                    } else if (valid.length > 0) {
+                        showToast(`✓ 所有 ${valid.length} 个域名格式正确`, 'success');
+                    } else {
+                        showToast('请输入至少一个域名', 'info');
+                    }
+                });
+            }
+            
+            // 键盘快捷键
+            document.addEventListener('keydown', function(e) {
+                // Ctrl+Enter 开始抓取
+                if (e.ctrlKey && e.key === 'Enter' && !scrapeButton.disabled) {
+                    e.preventDefault();
+                    scrapeButton.click();
+                }
+                // Esc 取消（如果正在运行）
+                if (e.key === 'Escape' && cancelButton.style.display !== 'none') {
+                    cancelButton.click();
+                }
+            });
+            
+            // 滚动按钮
+            if (scrollToTop) {
+                scrollToTop.addEventListener('click', function() {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            }
+            
+            if (scrollToBottom) {
+                scrollToBottom.addEventListener('click', function() {
+                    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+                });
+            }
+            
+            // 显示/隐藏滚动按钮
+            if (scrollToTop && scrollToBottom) {
+                window.addEventListener('scroll', function() {
+                    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                    scrollToTop.style.display = scrollTop > 300 ? 'block' : 'none';
+                    scrollToBottom.style.display = scrollTop < document.body.scrollHeight - window.innerHeight - 300 ? 'block' : 'none';
+                });
+            }
+            
+            // 邮箱搜索
+            if (searchEmails) {
+                searchEmails.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                if (!searchTerm) {
+                    document.querySelectorAll('.result-item').forEach(item => {
+                        item.style.display = '';
+                    });
+                    return;
+                }
+                
+                document.querySelectorAll('.result-item').forEach(item => {
+                    const domain = item.dataset.domain || '';
+                    const emails = Array.from(item.querySelectorAll('.email-item'))
+                        .map(el => el.dataset.email || el.textContent.toLowerCase());
+                    
+                    const matches = domain.toLowerCase().includes(searchTerm) || 
+                                  emails.some(email => email.includes(searchTerm));
+                    item.style.display = matches ? '' : 'none';
+                });
+                });
+            }
+            
+            // 筛选按钮
+            if (filterButtons) {
+                filterButtons.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    filterButtons.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const filter = this.dataset.filter;
+                    document.querySelectorAll('.result-item').forEach(item => {
+                        const hasEmail = item.querySelectorAll('.email-item').length > 0;
+                        const isError = item.querySelector('.badge')?.textContent === '失败';
+                        
+                        let show = false;
+                        switch(filter) {
+                            case 'all':
+                                show = true;
+                                break;
+                            case 'has-email':
+                                show = hasEmail;
+                                break;
+                            case 'no-email':
+                                show = !hasEmail && !isError;
+                                break;
+                            case 'error':
+                                show = isError;
+                                break;
+                        }
+                        item.style.display = show ? '' : 'none';
+                    });
+                });
+                });
+            }
+            
+            // 展开/折叠所有
+            if (expandAll) {
+                expandAll.addEventListener('click', function() {
+                    document.querySelectorAll('.result-item').forEach(item => {
+                        item.classList.remove('collapsed');
+                    });
+                });
+            }
+            
+            if (collapseAll) {
+                collapseAll.addEventListener('click', function() {
+                    document.querySelectorAll('.result-item').forEach(item => {
+                        item.classList.add('collapsed');
+                    });
+                });
+            }
+            
+            // 时间估算
+            function updateTimeEstimate(processed, total, elapsed) {
+                if (processed === 0) {
+                    timeEstimate.textContent = '';
+                    return;
+                }
+                
+                const avgTime = elapsed / processed;
+                const remaining = total - processed;
+                const estimated = Math.ceil(avgTime * remaining);
+                
+                if (estimated > 0) {
+                    const minutes = Math.floor(estimated / 60);
+                    const seconds = estimated % 60;
+                    timeEstimate.textContent = `预计剩余: ${minutes}分${seconds}秒`;
+                }
+                
+                // 速度信息
+                if (elapsed > 0) {
+                    const speed = (processed / elapsed * 60).toFixed(1);
+                    speedInfo.textContent = `速度: ${speed} 个/分钟`;
+                }
+            }
+            
+            // 添加日志
+            function addLog(message, type = 'info') {
+                const logEntry = document.createElement('div');
+                logEntry.className = `log-entry log-${type}`;
+                const timestamp = new Date().toLocaleTimeString();
+                logEntry.textContent = `[${timestamp}] ${message}`;
+                logContainer.appendChild(logEntry);
+                
+                if (autoScroll.checked) {
+                    logContainer.scrollTop = logContainer.scrollHeight;
+                }
+            }
+
+            function setRunStatus(text, colorClass = 'bg-success') {
+                runStatus.style.display = 'flex';
+                runStatusText.textContent = text;
+                runStatusDot.className = `status-dot ${colorClass}`;
+            }
+
+            function parseDomains(rawText) {
+                const domainRegex = /^(https?:\/\/)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/i;
+                const lines = rawText.split(/\r?\n|[;,]+/);
+                const valid = new Set();
+                const invalid = [];
+
+                lines.forEach(line => {
+                    const cleaned = line.trim();
+                    if (!cleaned) return;
+                    const normalized = cleaned
+                        .replace(/^https?:\/\//i, '')
+                        .replace(/\/.*$/, '')
+                        .toLowerCase();
+
+                    if (domainRegex.test(normalized)) {
+                        valid.add(normalized);
+                    } else {
+                        invalid.push(cleaned);
+                    }
+                });
+
+                return { valid: Array.from(valid), invalid };
+            }
+
+            function loadHistory() {
+                try {
+                    const raw = localStorage.getItem(HISTORY_KEY);
+                    return raw ? JSON.parse(raw) : [];
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            function saveHistoryEntry(entry) {
+                const history = loadHistory();
+                history.unshift(entry);
+                const trimmed = history.slice(0, 20); // 只保留最近20条
+                localStorage.setItem(HISTORY_KEY, JSON.stringify(trimmed));
+                renderHistory(trimmed);
+            }
+
+            function renderHistory(history = null) {
+                const data = history || loadHistory();
+                historyList.innerHTML = '';
+                if (data.length === 0) {
+                    historyList.innerHTML = '<div class="text-muted small">暂无历史记录</div>';
+                    historyDetails.style.display = 'none';
+                    return;
+                }
+                data.forEach(item => {
+                    const totalEmails = item.results.reduce((acc, r) => acc + (r.emails?.length || 0), 0);
+                    const li = document.createElement('div');
+                    li.className = 'history-item';
+                    li.dataset.id = item.id;
+                    li.innerHTML = `
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div>${item.timeText}</div>
+                                <div class="history-meta">${item.domains.length} 个域名 · ${totalEmails} 个邮箱</div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-link btn-sm p-0 view-history" data-id="${item.id}">查看</button>
+                                <button class="btn btn-link btn-sm p-0 fill-history" data-id="${item.id}">填充域名</button>
+                            </div>
+                        </div>
+                    `;
+                    historyList.appendChild(li);
+                });
+            }
+
+            function showHistoryDetail(entry) {
+                const totalEmails = entry.results.reduce((acc, r) => acc + (r.emails?.length || 0), 0);
+                const detailHtml = `
+                    <div class="mb-2 fw-bold">${entry.timeText}</div>
+                    <div class="history-meta mb-2">${entry.domains.length} 个域名 · ${totalEmails} 个邮箱</div>
+                    ${entry.results.map(r => `
+                        <div class="mb-2">
+                            <div class="fw-semibold">${r.domain}</div>
+                            <div class="small text-muted">${r.status || ''}</div>
+                            ${r.emails.length ? r.emails.map(e => `<div class="email-item mt-1"><i class="fas fa-envelope"></i>${e}</div>`).join('') : '<div class="text-muted small">无邮箱</div>'}
+                        </div>
+                    `).join('')}
+                `;
+                historyDetails.innerHTML = detailHtml;
+                historyDetails.style.display = 'block';
+            }
+
+            function collectSnapshot(domains) {
+                const results = domains.map(domain => {
+                    const el = document.getElementById(`domain-${domain}`);
+                    const emails = el ? Array.from(el.querySelectorAll('.email-item')).map(x => x.dataset.email || x.textContent.trim()) : [];
+                    const badge = el ? el.querySelector('.badge') : null;
+                    return {
+                        domain,
+                        emails,
+                        status: badge ? badge.textContent : ''
+                    };
+                });
+                return {
+                    id: `${Date.now()}`,
+                    timeText: new Date().toLocaleString(),
+                    domains,
+                    results
+                };
+            }
+            
+            // 清除日志（如果按钮存在）
+            if (clearLogButton) {
+                clearLogButton.addEventListener('click', function() {
+                    if (logContainer) {
+                        logContainer.innerHTML = '';
+                        addLog('日志已清除');
+                    }
+                });
+            }
+
+            // 粘贴域名按钮
+            if (pasteDomains) {
+                pasteDomains.addEventListener('click', async function() {
+                try {
+                    const text = await navigator.clipboard.readText();
+                    if (text) {
+                        domainList.value = text;
+                        addLog('已从剪贴板填充域名');
+                    } else {
+                        showToast('剪贴板为空', 'warning');
+                    }
+                } catch (err) {
+                    showToast('无法读取剪贴板，请手动粘贴', 'danger');
+                }
+                });
+            }
+
+            // 示例域名按钮
+            if (sampleDomains) {
+                sampleDomains.addEventListener('click', function() {
+                    if (domainList) {
+                        domainList.value = 'example.com\nmozilla.org\nwikipedia.org\nwho.int';
+                        addLog('已填充示例域名');
+                    }
+                });
+            }
+
+            // 清空域名按钮
+            if (clearDomains) {
+                clearDomains.addEventListener('click', function() {
+                    if (domainList) {
+                        domainList.value = '';
+                        updateDomainCounter();
+                    }
+                });
+            }
+
+            // 清空历史按钮
+            if (clearHistory) {
+                clearHistory.addEventListener('click', function() {
+                    localStorage.removeItem(HISTORY_KEY);
+                    renderHistory([]);
+                    if (historyDetails) historyDetails.style.display = 'none';
+                    showToast('历史记录已清空', 'success');
+                });
+            }
+
+            // 历史列表点击事件
+            if (historyList) {
+                historyList.addEventListener('click', function(e) {
+                const id = e.target.dataset.id;
+                if (!id) return;
+                const history = loadHistory();
+                const entry = history.find(h => h.id === id);
+                if (!entry) return;
+                if (e.target.classList.contains('view-history')) {
+                    showHistoryDetail(entry);
+                } else if (e.target.classList.contains('fill-history')) {
+                    domainList.value = entry.domains.join('\n');
+                    showToast('已填充历史域名', 'info');
+                }
+                });
+            }
+
+            // 统计数据元素
+            const totalDomainsElement = document.getElementById('totalDomains');
+            const processedDomainsElement = document.getElementById('processedDomains');
+            const totalEmailsElement = document.getElementById('totalEmails');
+            const averageEmailsPerDomainElement = document.getElementById('averageEmailsPerDomain');
+
+            // 显示通知的函数
+            function showToast(message, type = 'info') {
+                const toastContainer = document.querySelector('.toast-container');
+                const toastHtml = `
+                    <div class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+                        <div class="toast-header bg-${type} text-white">
+                            <strong class="me-auto">通知</strong>
+                            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                        </div>
+                        <div class="toast-body">${message}</div>
+                    </div>
+                `;
+                toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+                const toastElement = toastContainer.lastElementChild;
+                const toast = new bootstrap.Toast(toastElement);
+                toast.show();
+                setTimeout(() => toastElement.remove(), 5000);
+            }
+
+            // 更新统计信息
+            function updateStats(totalDomains, processedDomains, totalEmails) {
+                totalDomainsElement.textContent = totalDomains;
+                processedDomainsElement.textContent = processedDomains;
+                totalEmailsElement.textContent = totalEmails;
+                const average = processedDomains > 0 
+                    ? (totalEmails / processedDomains).toFixed(1) 
+                    : '0.0';
+                averageEmailsPerDomainElement.textContent = average;
+            }
+
+            // 复制邮箱地址
+            function copyEmail(email) {
+                navigator.clipboard.writeText(email).then(() => {
+                    showToast(`已复制: ${email}`, 'success');
+                }).catch(err => {
+                    showToast('复制失败，请手动复制', 'danger');
+                });
+            }
+
+            // 创建或更新域名结果项
+            function createOrUpdateDomainResult(domain, status, result = {}, pagesScanned = 0) {
+                let domainElement = document.getElementById(`domain-${domain}`);
+                const isNew = !domainElement;
+                const previousEmailCount = domainElement ? 
+                    domainElement.querySelectorAll('.email-item').length : 0;
+                
+                if (!domainElement) {
+                    const resultHtml = `
+                        <div id="domain-${domain}" class="result-item" data-domain="${domain}">
+                            <div class="result-item-header">
+                                <div class="result-item-title">
+                                    <span class="collapse-btn" onclick="this.closest('.result-item').classList.toggle('collapsed'); this.querySelector('i').classList.toggle('fa-chevron-down'); this.querySelector('i').classList.toggle('fa-chevron-right');" style="cursor: pointer; color: #6c757d;">
+                                        <i class="fas fa-chevron-down"></i>
+                                    </span>
+                                    <i class="fas fa-globe text-primary"></i>
+                                    <span>${domain}</span>
+                                    <span class="badge bg-secondary ms-2">${status}</span>
+                                </div>
+                                <div class="result-item-actions">
+                                    <button class="btn btn-sm btn-outline-primary download-domain-csv" data-domain="${domain}" title="下载CSV">
+                                        <i class="fas fa-file-csv"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-primary download-domain-json-detailed" data-domain="${domain}" title="下载详细JSON">
+                                        <i class="fas fa-file-code"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-primary download-domain-json-summary" data-domain="${domain}" title="下载简化JSON">
+                                        <i class="fas fa-file-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="progress mb-2" style="height: 6px; border-radius: 3px;">
+                                <div class="progress-bar" role="progressbar" style="width: 0%; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);"></div>
+                            </div>
+                            <div class="stages-container" style="display: none;"></div>
+                            <div class="email-list"></div>
+                            <div class="manual-guide"></div>
+                        </div>
+                    `;
+                    results.insertAdjacentHTML('beforeend', resultHtml);
+                    domainElement = document.getElementById(`domain-${domain}`);
+                    
+                    // 存储结果数据供下载使用
+                    if (result.download_data) {
+                        domainElement.dataset.downloadData = JSON.stringify(result.download_data);
+                    }
+                    if (result.csv_data) {
+                        domainElement.dataset.csvData = JSON.stringify(result.csv_data);
+                    }
+                } else {
+                    // 更新存储的数据
+                    if (result.download_data) {
+                        domainElement.dataset.downloadData = JSON.stringify(result.download_data);
+                    }
+                    if (result.csv_data) {
+                        domainElement.dataset.csvData = JSON.stringify(result.csv_data);
+                    }
+                }
+
+                // 更新总进度条
+                const totalProgress = result.total_progress || 0;
+                const progressBar = domainElement.querySelector('.progress-bar');
+                if (progressBar) {
+                    progressBar.style.width = `${totalProgress}%`;
+                }
+
+                // 更新状态标签
+                const badgeElement = domainElement.querySelector('.badge');
+                if (badgeElement) {
+                    badgeElement.textContent = status;
+                    badgeElement.className = `badge ms-2 ${
+                        status === '完成' ? 'bg-success' : 
+                        status === '失败' ? 'bg-danger' : 
+                        status === '等待处理...' ? 'bg-secondary' :
+                        'bg-primary'
+                    }`;
+                }
+
+                // 更新或添加阶段进度（简化显示，只在有重要更新时显示）
+                if (result.stage && (result.stageProgress === 100 || result.stage === 'error')) {
+                    const stagesContainer = domainElement.querySelector('.stages-container');
+                    if (stagesContainer) {
+                        stagesContainer.style.display = 'block';
+                    }
+                    let stageElement = stagesContainer.querySelector(`#${domain}-${result.stage}`);
+                    
+                    if (!stageElement) {
+                        const stageHtml = `
+                            <div id="${domain}-${result.stage}" class="stage-progress">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="stage-name"></span>
+                                    <span class="stage-time">${result.timestamp || ''}</span>
+                                </div>
+                                <div class="progress progress-small">
+                                    <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                                </div>
+                                <div class="stage-details"></div>
+                            </div>
+                        `;
+                        stagesContainer.insertAdjacentHTML('beforeend', stageHtml);
+                        stageElement = stagesContainer.querySelector(`#${domain}-${result.stage}`);
+                    }
+
+                    // 更新阶段名称和进度
+                    const stageName = stageElement.querySelector('.stage-name');
+                    const stageProgress = stageElement.querySelector('.progress-bar');
+                    const stageDetails = stageElement.querySelector('.stage-details');
+                    
+                    // 设置阶段名称
+                    const stageNames = {
+                        'initializing': '初始化',
+                        'checking_common': '检查常见邮箱',
+                        'hunter_io': 'Hunter.io搜索',
+                        'snov_io': 'Snov.io搜索',
+                        'google_dork': 'Google搜索',
+                        'website_scan': '网站扫描',
+                        'completed': '完成',
+                        'error': '错误'
+                    };
+                    stageName.textContent = stageNames[result.stage] || result.stage;
+
+                    // 更新进度条
+                    const stagePct = result.stageProgress ?? 0;
+                    stageProgress.style.width = `${stagePct}%`;
+                    
+                    // 更新详细信息
+                    if (result.details) {
+                        let detailsText = '';
+                        if (result.details.message) {
+                            detailsText += result.details.message;
+                        }
+                        if (result.details.found) {
+                            detailsText += ` 发现 ${result.details.found} 个邮箱`;
+                        }
+                        if (result.details.current_url) {
+                            detailsText += `<br>当前页面: ${result.details.current_url}`;
+                        }
+                        if (result.details.remaining_urls !== undefined) {
+                            detailsText += `<br>剩余页面: ${result.details.remaining_urls}`;
+                        }
+                        if (result.details.error) {
+                            detailsText += `<br>错误: ${result.details.error}`;
+                        }
+                        stageDetails.innerHTML = detailsText;
+                    }
+
+                    // 更新阶段样式
+                    stageElement.className = `stage-progress ${
+                        result.stage === 'error' ? 'error-stage' :
+                        result.stageProgress === 100 ? 'completed-stage' :
+                        'current-stage'
+                    }`;
+                }
+
+                // 更新邮箱列表（高亮新邮箱）
+                if (result.emails && result.emails.length > 0) {
+                    const emailList = domainElement.querySelector('.email-list');
+                    const currentEmails = Array.from(emailList.querySelectorAll('.email-item'))
+                        .map(el => el.dataset.email);
+                    
+                    emailList.innerHTML = result.emails.map((email, index) => {
+                        const isNewEmail = !currentEmails.includes(email);
+                        return `
+                        <div class="email-item ${isNewEmail ? 'new-email' : ''}" data-email="${email}">
+                            <i class="fas fa-envelope"></i>
+                            <span class="email-text">${email}</span>
+                            ${isNewEmail ? '<span class="badge bg-success ms-2" style="font-size: 0.7em;">新</span>' : ''}
+                            <button class="btn btn-sm btn-outline-primary copy-btn" 
+                                onclick="copyEmail('${email}')" title="复制邮箱">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                    `;
+                    }).join('');
+                    
+                    // 如果有新邮箱，高亮整个结果项
+                    if (result.emails.length > previousEmailCount) {
+                        domainElement.classList.add('highlight');
+                        setTimeout(() => {
+                            domainElement.classList.remove('highlight');
+                        }, 2000);
+                    }
+                } else if (result.emails && result.emails.length === 0) {
+                    // 如果没有邮箱，显示提示
+                    const emailList = domainElement.querySelector('.email-list');
+                    if (emailList && emailList.children.length === 0) {
+                        emailList.innerHTML = '<div class="text-muted small text-center py-2">暂无邮箱</div>';
+                    }
+                }
+                
+                // 更新结果计数
+                updateResultsCount();
+
+                // 更新人工检查指南（默认隐藏，只在没有找到邮箱时显示）
+                if (result.manual_guide) {
+                    const guideElement = domainElement.querySelector('.manual-guide');
+                    const hasEmails = result.emails && result.emails.length > 0;
+                    
+                    // 只在没有找到邮箱时显示指南
+                    if (!hasEmails) {
+                        guideElement.style.display = 'block';
+                        guideElement.classList.add('show');
+                    } else {
+                        guideElement.style.display = 'none';
+                        guideElement.classList.remove('show');
+                    }
+                    
+                    const manualSteps = result.manual_guide.manual_steps || [];
+                    const googleQueries = result.manual_guide.google_dork_queries || [];
+                    let guideHtml = '<div class="guide-section">';
+                    
+                    // 显示重要页面
+                    if (result.analysis_report && result.analysis_report.important_pages) {
+                        guideHtml += '<h6><i class="fas fa-list-check me-2"></i>重要页面分析</h6>';
+                        
+                        for (const [pageType, info] of Object.entries(result.analysis_report.important_pages)) {
+                            if (info.found_urls.length > 0) {
+                                guideHtml += `
+                                    <div class="important-page">
+                                        <strong>${info.description}</strong>
+                                        <span class="page-type-badge page-type-${info.importance}">
+                                            ${info.importance === 'high' ? '高优先级' : 
+                                              info.importance === 'medium' ? '中优先级' : '低优先级'}
+                                        </span>
+                                        <ul class="list-unstyled mt-2">
+                                            ${info.found_urls.map(url => `
+                                                <li>
+                                                    <a href="${url.url}" target="_blank">
+                                                        ${url.text || url.url}
+                                                    </a>
+                                                </li>
+                                            `).join('')}
+                                        </ul>
+                                    </div>
+                                `;
+                            }
+                        }
+                    }
+                    
+                    // 显示手动检查步骤
+                    if (manualSteps.length > 0) {
+                        guideHtml += `
+                            <h6 class="mt-3"><i class="fas fa-tasks me-2"></i>手动检查步骤</h6>
+                            <ul class="list-unstyled">
+                                ${manualSteps.map(step => `
+                                    <li class="suggestion-item">
+                                        <i class="fas fa-angle-right me-2"></i>${step}
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        `;
+                    }
+                    
+                    // 显示Google搜索查询
+                    if (googleQueries.length > 0) {
+                        guideHtml += `
+                            <h6 class="mt-3"><i class="fas fa-search me-2"></i>推荐的Google搜索查询</h6>
+                            ${googleQueries.map(query => `
+                                <div class="google-query">
+                                    ${query}
+                                    <button class="btn btn-sm btn-outline-primary copy-query-btn float-end" 
+                                        onclick="copyQuery('${query}')">
+                                        <i class="fas fa-copy"></i>
+                                    </button>
+                                </div>
+                            `).join('')}
+                        `;
+                    }
+                    
+                    guideHtml += '</div>';
+                    guideElement.innerHTML = guideHtml;
+                }
+            }
+
+            // 更新结果计数
+            function updateResultsCount() {
+                const count = document.querySelectorAll('.result-item').length;
+                resultsCount.textContent = count;
+                if (count > 0) {
+                    resultsHeader.style.display = 'flex';
+                    searchEmails.style.display = 'block';
+                    filterButtons.style.display = 'flex';
+                    expandAll.style.display = 'block';
+                    collapseAll.style.display = 'block';
+                    emptyState.style.display = 'none';
+                } else {
+                    resultsHeader.style.display = 'none';
+                    searchEmails.style.display = 'none';
+                    filterButtons.style.display = 'none';
+                    expandAll.style.display = 'none';
+                    collapseAll.style.display = 'none';
+                    emptyState.style.display = 'block';
+                }
+            }
+            
+            // 开始抓取
+            console.log('绑定开始抓取按钮事件监听器');
+            scrapeButton.addEventListener('click', async function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('开始抓取按钮被点击');
+                try {
+                    // 重置界面
+                    results.innerHTML = '';
+                    updateDownloadButtons();
+                    updateResultsCount();
+                    scrapeButton.disabled = true;
+                    scrapeButton.style.display = 'none';
+                    if (cancelButton) cancelButton.style.display = 'block';
+                    scrapeButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>处理中...';
+                    statsContainer.style.display = 'block';
+                    totalProgress.style.display = 'block';
+                    finishedDomains.clear();
+                    startTime = Date.now();
+                    
+                    // 创建AbortController用于取消
+                    abortController = new AbortController();
+
+                    // 获取并验证域名列表
+                    const { valid: domains, invalid } = parseDomains(domainList.value);
+
+                    if (domains.length === 0) {
+                        throw new Error('请输入至少一个有效域名');
+                    }
+                    currentDomains = domains;
+
+                    if (invalid.length) {
+                        showToast(`已忽略无效域名: ${invalid.slice(0, 3).join(', ')}${invalid.length > 3 ? ' 等' : ''}`, 'warning');
+                        addLog(`忽略 ${invalid.length} 个无效域名`, 'warning');
+                    }
+
+                    setRunStatus(`正在处理 ${domains.length} 个域名`, 'bg-primary');
+                    addLog(`开始处理 ${domains.length} 个域名`);
+
+                    // 初始化统计和进度
+                    let processedDomains = 0;
+                    let totalEmails = 0;
+                    updateStats(domains.length, 0, 0);
+
+                    // 为每个域名创建初始结果项
+                    domains.forEach(domain => {
+                        createOrUpdateDomainResult(domain, '等待处理...', {}, 0);
+                        addLog(`初始化域名: ${domain}`);
+                    });
+
+                    // 发送请求
+                    addLog('发送抓取请求到服务器');
+                    const response = await fetch('/scrape', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ domains: domains })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('服务器错误');
+                    }
+
+                    // 读取响应流
+                    const reader = response.body.getReader();
+                    const decoder = new TextDecoder();
+                    let buffer = '';
+
+                    while (true) {
+                        const { value, done } = await reader.read();
+                        if (done) break;
+                        
+                        buffer += decoder.decode(value, { stream: true });
+                        
+                        // 处理缓冲区中的完整JSON对象
+                        let newlineIndex;
+                        while ((newlineIndex = buffer.indexOf('\n')) !== -1) {
+                            const line = buffer.slice(0, newlineIndex);
+                            buffer = buffer.slice(newlineIndex + 1);
+                            
+                            try {
+                                const update = JSON.parse(line);
+
+                                if (update.type === 'heartbeat') {
+                                    // 保持连接，无需处理
+                                    continue;
+                                }
+
+                                if (update.type === 'complete') {
+                                    setRunStatus('抓取完成', 'bg-success');
+                                    continue;
+                                }
+
+                                if (update.type === 'progress') {
+                                    // 添加日志
+                                    addLog(`${update.domain}: ${update.status} (已扫描页面: ${update.pagesScanned})`);
+                                    
+                                    // 更新域名进度
+                                    createOrUpdateDomainResult(
+                                        update.domain,
+                                        update.status,
+                                        update.result || {},
+                                        update.pagesScanned || 0
+                                    );
+                                    
+                                    if (update.status === '完成') {
+                                        const emailCount = update.result && update.result.emails ? update.result.emails.length : 0;
+                                        if (!finishedDomains.has(update.domain)) {
+                                            finishedDomains.add(update.domain);
+                                            processedDomains++;
+                                            totalEmails += emailCount;
+                                            updateStats(domains.length, processedDomains, totalEmails);
+                                            addLog(`${update.domain} 完成，找到 ${emailCount} 个邮箱`, 'info');
+                                            
+                                            // 更新时间和速度
+                                            const elapsed = (Date.now() - startTime) / 1000;
+                                            updateTimeEstimate(processedDomains, domains.length, elapsed);
+                                            progressDetails.textContent = `已完成 ${processedDomains}/${domains.length} 个域名`;
+                                        }
+                                        
+                                        // 更新总进度
+                                        const progress = (processedDomains / domains.length * 100).toFixed(1);
+                                        totalProgressBar.style.width = `${progress}%`;
+                                        totalProgressBar.textContent = `${progress}%`;
+                                    }
+
+                                    if (update.status === '失败') {
+                                        if (!finishedDomains.has(update.domain)) {
+                                            finishedDomains.add(update.domain);
+                                            processedDomains++;
+                                            const emailCount = update.result && update.result.emails ? update.result.emails.length : 0;
+                                            totalEmails += emailCount;
+                                            updateStats(domains.length, processedDomains, totalEmails);
+                                            addLog(`${update.domain} 失败，已累计 ${emailCount} 个邮箱`, 'warning');
+                                        }
+                                        const progress = (processedDomains / domains.length * 100).toFixed(1);
+                                        totalProgressBar.style.width = `${progress}%`;
+                                        totalProgressBar.textContent = `${progress}%`;
+                                    }
+                                }
+                            } catch (e) {
+                                addLog(`解析更新数据出错: ${e.message}`, 'error');
+                            }
+                        }
+                    }
+
+                    // 启用下载按钮
+                    updateDownloadButtons();
+                    addLog('所有域名处理完成！', 'info');
+                    showToast('抓取完成！', 'success');
+                    setRunStatus('抓取完成', 'bg-success');
+                    
+                    // 显示完成统计
+                    const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+                    progressDetails.textContent = `全部完成！耗时 ${elapsed} 秒`;
+                    timeEstimate.textContent = '';
+                    
+                    // 保存到本地历史
+                    const snapshot = collectSnapshot(currentDomains);
+                    saveHistoryEntry(snapshot);
+
+                } catch (error) {
+                    console.error('抓取过程中出错:', error);
+                    if (error.name === 'AbortError') {
+                        addLog('抓取已取消', 'warning');
+                        showToast('抓取已取消', 'warning');
+                        setRunStatus('已取消', 'bg-warning');
+                    } else {
+                        addLog(`发生错误: ${error.message}`, 'error');
+                        showToast(error.message || '抓取失败', 'danger');
+                        setRunStatus('运行出错', 'bg-danger');
+                    }
+                } finally {
+                    scrapeButton.disabled = false;
+                    scrapeButton.style.display = 'block';
+                    if (cancelButton) cancelButton.style.display = 'none';
+                    scrapeButton.innerHTML = '<i class="fas fa-search me-2"></i>开始抓取';
+                    abortController = null;
+                }
+            });
+            
+            // 确保按钮可以点击
+            console.log('开始抓取按钮初始化完成，按钮状态:', {
+                exists: !!scrapeButton,
+                disabled: scrapeButton.disabled,
+                display: scrapeButton.style.display,
+                visible: scrapeButton.offsetParent !== null
+            });
+            
+            // 取消按钮
+            if (cancelButton) {
+                cancelButton.addEventListener('click', function() {
+                    if (abortController) {
+                        abortController.abort();
+                        showToast('正在取消抓取...', 'warning');
+                    }
+                });
+            }
+
+            // 复制邮箱地址
+            window.copyEmail = copyEmail;
+
+            // 下载文件辅助函数
+            function downloadFile(content, filename, mimeType) {
+                const blob = new Blob([content], { type: mimeType });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            }
+
+            // 下载CSV（所有域名）
+            if (downloadButton) {
+                downloadButton.addEventListener('click', function() {
+                const resultsData = [];
+                document.querySelectorAll('.result-item').forEach(item => {
+                    const domain = item.dataset.domain || item.querySelector('h5').textContent.trim();
+                    const emails = Array.from(item.querySelectorAll('.email-item'))
+                        .map(li => li.dataset.email || li.textContent.trim());
+                    
+                    if (emails.length === 0) {
+                        resultsData.push([domain, '无邮箱']);
+                    } else {
+                        emails.forEach(email => {
+                            resultsData.push([domain, email]);
+                        });
+                    }
+                });
+
+                // 创建CSV内容
+                let csvContent = "域名,邮箱\n";
+                resultsData.forEach(row => {
+                    // 转义CSV特殊字符
+                    const escapedRow = row.map(cell => {
+                        if (cell.includes(',') || cell.includes('"') || cell.includes('\n')) {
+                            return '"' + cell.replace(/"/g, '""') + '"';
+                        }
+                        return cell;
+                    });
+                    csvContent += escapedRow.join(',') + '\n';
+                });
+
+                const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
+                downloadFile(csvContent, `email_results_${timestamp}.csv`, 'text/csv;charset=utf-8;');
+                showToast('CSV文件下载已开始', 'success');
+            });
+
+            // 下载所有CSV
+            const downloadCsvAllBtn = document.getElementById('downloadCsvAll');
+            if (downloadCsvAllBtn) {
+                downloadCsvAllBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    if (downloadButton) downloadButton.click();
+                });
+            }
+
+            // 下载详细JSON（所有域名）
+            document.getElementById('downloadJsonDetailed').addEventListener('click', function(e) {
+                e.preventDefault();
+                const allResults = [];
+                document.querySelectorAll('.result-item').forEach(item => {
+                    const downloadData = item.dataset.downloadData;
+                    if (downloadData) {
+                        try {
+                            const data = JSON.parse(downloadData);
+                            if (data.detailed_data) {
+                                allResults.push(data.detailed_data);
+                            }
+                        } catch (err) {
+                            console.error('Error parsing download data:', err);
+                        }
+                    }
+                });
+
+                if (allResults.length === 0) {
+                    showToast('没有可下载的数据', 'warning');
+                    return;
+                }
+
+                const jsonContent = JSON.stringify(allResults, null, 2);
+                const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
+                downloadFile(jsonContent, `email_results_detailed_${timestamp}.json`, 'application/json');
+                showToast('详细JSON文件下载已开始', 'success');
+                });
+            }
+
+            // 下载简化JSON（所有域名）
+            const downloadJsonSummaryBtn = document.getElementById('downloadJsonSummary');
+            if (downloadJsonSummaryBtn) {
+                downloadJsonSummaryBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const allResults = [];
+                document.querySelectorAll('.result-item').forEach(item => {
+                    const downloadData = item.dataset.downloadData;
+                    if (downloadData) {
+                        try {
+                            const data = JSON.parse(downloadData);
+                            if (data.summary_data) {
+                                allResults.push(data.summary_data);
+                            }
+                        } catch (err) {
+                            console.error('Error parsing download data:', err);
+                        }
+                    }
+                });
+
+                if (allResults.length === 0) {
+                    showToast('没有可下载的数据', 'warning');
+                    return;
+                }
+
+                const jsonContent = JSON.stringify(allResults, null, 2);
+                const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
+                downloadFile(jsonContent, `email_results_summary_${timestamp}.json`, 'application/json');
+                showToast('简化JSON文件下载已开始', 'success');
+                });
+            }
+
+            // 下载所有格式
+            const downloadAllFormatsBtn = document.getElementById('downloadAllFormats');
+            if (downloadAllFormatsBtn) {
+                downloadAllFormatsBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    if (downloadButton) downloadButton.click();
+                    const detailedBtn = document.getElementById('downloadJsonDetailed');
+                    const summaryBtn = document.getElementById('downloadJsonSummary');
+                    if (detailedBtn) setTimeout(() => detailedBtn.click(), 500);
+                    if (summaryBtn) setTimeout(() => summaryBtn.click(), 1000);
+                    showToast('正在下载所有格式文件...', 'info');
+                });
+            }
+
+            // 单个域名的下载按钮事件（事件委托）
+            if (results) {
+                results.addEventListener('click', function(e) {
+                    const domain = e.target.closest('[data-domain]')?.dataset.domain;
+                    if (!domain) return;
+
+                    const domainElement = document.getElementById(`domain-${domain}`);
+                    if (!domainElement) return;
+
+                    const downloadData = domainElement.dataset.downloadData;
+                    const csvData = domainElement.dataset.csvData;
+                    const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
+
+                    // 下载CSV
+                    if (e.target.closest('.download-domain-csv')) {
+                    if (csvData) {
+                        try {
+                            const data = JSON.parse(csvData);
+                            let csvContent = "域名,邮箱\n";
+                            data.forEach(row => {
+                                const escapedRow = row.map(cell => {
+                                    if (cell.includes(',') || cell.includes('"') || cell.includes('\n')) {
+                                        return '"' + cell.replace(/"/g, '""') + '"';
+                                    }
+                                    return cell;
+                                });
+                                csvContent += escapedRow.join(',') + '\n';
+                            });
+                            downloadFile(csvContent, `${domain}_${timestamp}.csv`, 'text/csv;charset=utf-8;');
+                            showToast(`${domain} CSV文件下载已开始`, 'success');
+                        } catch (err) {
+                            showToast('下载失败', 'danger');
+                        }
+                    } else {
+                        showToast('没有可下载的数据', 'warning');
+                    }
+                    }
+                    // 下载详细JSON
+                    else if (e.target.closest('.download-domain-json-detailed')) {
+                    if (downloadData) {
+                        try {
+                            const data = JSON.parse(downloadData);
+                            if (data.detailed_data) {
+                                const jsonContent = JSON.stringify(data.detailed_data, null, 2);
+                                downloadFile(jsonContent, `${domain}_detailed_${timestamp}.json`, 'application/json');
+                                showToast(`${domain} 详细JSON文件下载已开始`, 'success');
+                            }
+                        } catch (err) {
+                            showToast('下载失败', 'danger');
+                        }
+                    } else {
+                        showToast('没有可下载的数据', 'warning');
+                    }
+                    }
+                    // 下载简化JSON
+                    else if (e.target.closest('.download-domain-json-summary')) {
+                    if (downloadData) {
+                        try {
+                            const data = JSON.parse(downloadData);
+                            if (data.summary_data) {
+                                const jsonContent = JSON.stringify(data.summary_data, null, 2);
+                                downloadFile(jsonContent, `${domain}_summary_${timestamp}.json`, 'application/json');
+                                showToast(`${domain} 简化JSON文件下载已开始`, 'success');
+                            }
+                        } catch (err) {
+                            showToast('下载失败', 'danger');
+                        }
+                    } else {
+                        showToast('没有可下载的数据', 'warning');
+                    }
+                    }
+                });
+            }
+
+            // 更新下载按钮状态
+            function updateDownloadButtons() {
+                const hasResults = document.querySelectorAll('.result-item').length > 0;
+                if (downloadButton) {
+                    downloadButton.disabled = !hasResults;
+                }
+                const downloadDropdown = document.getElementById('downloadDropdown');
+                if (downloadDropdown) {
+                    downloadDropdown.disabled = !hasResults;
+                }
+            }
+
+            // 复制Google搜索查询
+            window.copyQuery = function(query) {
+                navigator.clipboard.writeText(query).then(() => {
+                    showToast('已复制搜索查询', 'success');
+                }).catch(err => {
+                    showToast('复制失败，请手动复制', 'danger');
+                });
+            };
+
+            // 初始化历史记录显示
+            renderHistory();
+        });
+    </script>
+</body>
+</html> 
