@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 class CompatibilityTester:
     """兼容性测试器"""
     
-    def __init__(self, base_url="http://127.0.0.1:5000"):
+    def __init__(self, base_url="http://127.0.0.1:8888"):
         self.base_url = base_url
         self.test_domains = ["example.com", "google.com", "github.com"]
         self.results = {}
@@ -406,7 +406,7 @@ def main():
     if len(sys.argv) > 1:
         base_url = sys.argv[1]
     else:
-        base_url = "http://127.0.0.1:5000"
+        base_url = "http://127.0.0.1:8888"
     
     tester = CompatibilityTester(base_url)
     results = tester.run_all_tests()

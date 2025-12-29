@@ -541,23 +541,49 @@ def extract_emails_from_meta(soup, domain):
         return set()
 
 def check_common_email_patterns(domain):
-    """检查常见的邮箱模式"""
+    """检查常见的邮箱模式 - 扩展版，增加更多常见模式"""
     common_patterns = [
+        # 基础联系邮箱
         f"info@{domain}",
         f"contact@{domain}",
         f"support@{domain}",
-        f"press@{domain}",
-        f"media@{domain}",
         f"help@{domain}",
-        f"sales@{domain}",
-        f"marketing@{domain}",
-        f"pr@{domain}",
-        f"webmaster@{domain}",
-        f"admin@{domain}",
         f"hello@{domain}",
         f"inquiries@{domain}",
         f"feedback@{domain}",
-        f"office@{domain}"
+        # 媒体和公关
+        f"press@{domain}",
+        f"media@{domain}",
+        f"pr@{domain}",
+        f"news@{domain}",
+        f"newsletter@{domain}",
+        # 商业相关
+        f"sales@{domain}",
+        f"marketing@{domain}",
+        f"business@{domain}",
+        f"partnership@{domain}",
+        f"investor@{domain}",
+        # 技术和管理
+        f"webmaster@{domain}",
+        f"admin@{domain}",
+        f"administrator@{domain}",
+        f"tech@{domain}",
+        f"it@{domain}",
+        # 其他常见
+        f"office@{domain}",
+        f"general@{domain}",
+        f"team@{domain}",
+        f"careers@{domain}",
+        f"jobs@{domain}",
+        f"hr@{domain}",
+        f"legal@{domain}",
+        f"compliance@{domain}",
+        f"security@{domain}",
+        f"abuse@{domain}",
+        f"postmaster@{domain}",
+        f"hostmaster@{domain}",
+        f"noreply@{domain}",
+        f"no-reply@{domain}"
     ]
     
     valid_emails = set()
@@ -602,10 +628,10 @@ def is_valid_email(email, domain):
         if len(email) > 254:  # RFC 5321规定的最大长度
             return False
         
-        # 检查域名匹配（更宽松的匹配，包括子域名）
+        # 检查域名匹配（更宽松的匹配，包括子域名和相关域名）
         email_domain = email.split('@')[1] if '@' in email else ''
         
-        # 直接匹配
+        # 直接匹配目标域名
         if email.endswith('@' + domain):
             return True
         
@@ -620,11 +646,25 @@ def is_valid_email(email, domain):
             f'press.{domain}', f'media.{domain}',
             f'support.{domain}', f'news.{domain}',
             f'smtp.{domain}', f'imap.{domain}',
-            f'webmail.{domain}', f'mx.{domain}'
+            f'webmail.{domain}', f'mx.{domain}',
+            f'www.{domain}', f'blog.{domain}',
+            f'newsletter.{domain}', f'notifications.{domain}'
         ]
         
         if any(email.endswith('@' + subdomain) for subdomain in common_subdomains):
             return True
+        
+        # 放宽验证：允许相关域名（如 example.co.uk 匹配 example.com）
+        # 提取主域名（去掉TLD）
+        main_domain_parts = domain.split('.')
+        if len(main_domain_parts) >= 2:
+            main_name = main_domain_parts[-2]  # 例如 example.com 中的 example
+            email_main_parts = email_domain.split('.')
+            if len(email_main_parts) >= 2:
+                email_main_name = email_main_parts[-2]
+                # 如果主域名名称匹配，接受该邮箱（更宽松的策略）
+                if main_name == email_main_name and len(main_name) > 2:
+                    return True
         
         # 如果域名是主域名的一部分（例如：example.com 匹配 example.com.cn）
         # 但只允许精确匹配或子域名，避免误匹配
@@ -1400,8 +1440,8 @@ def load_results_from_csv():
     # 轻量化模式：不从CSV加载历史
     return {}
 
-def scrape_with_undetected_chrome(domain, max_pages=100):
-    """使用多种方法进行综合邮箱抓取"""
+def scrape_with_undetected_chrome(domain, max_pages=500):
+    """使用多种方法进行综合邮箱抓取 - 增强版，提高抓取数量"""
     driver = None
     try:
         domain = domain.strip().lower()
@@ -1796,8 +1836,9 @@ def scrape():
             max_workers = max(1, min(4, len(domains)))
 
             with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
+                # 使用更大的max_pages参数(500页)，提高抓取数量
                 future_to_domain = {
-                    executor.submit(scrape_with_undetected_chrome, domain): domain 
+                    executor.submit(scrape_with_undetected_chrome, domain, max_pages=500): domain 
                     for domain in domains
                 }
                 pending_futures = set(future_to_domain.keys())
@@ -1882,4 +1923,5 @@ def create_config_template():
 # 在应用启动时创建配置模板
 if __name__ == '__main__':
     create_config_template()
-    app.run(host='0.0.0.0', port=5000, debug=True) 
+    # 使用独立端口8888，避免与Flask默认端口5000或其他服务冲突
+    app.run(host='0.0.0.0', port=8888, debug=True) 
